@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Carrera Lectora</title>
+  <meta name="description" content="Aplicació bilingüe (català i castellà) per practicar la fluïdesa lectora cada dia amb cronòmetre, reptes de 5 dies i lectures progressives.">
+  <meta name="theme-color" content="#ff7a59">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1.0.2">
+</head>
+<body class="case-upper">
+  <!-- Fondo alegre pastel -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Contenedor confetti -->
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Toast flotante -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div class="app-container">
+    <!-- Barra superior -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🏁</div>
+        <div class="brand-text">
+          <h1 class="app-title" id="uiAppTitle">Carrera Lectora</h1>
+          <p class="app-subtitle" id="uiAppSubtitle">Cada dia més ràpid i segur!</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="langToggleBtn" class="pill-btn lang-btn" type="button" title="Canviar idioma">
+          <span class="btn-icon">🌐</span>
+          <span id="langToggleLabel">Català</span>
+        </button>
+        <button id="caseToggleBtn" class="pill-btn case-btn" type="button" title="Lletra de pal / Impremta">
+          <span id="caseToggleLabel">ABC</span>
+        </button>
+        <button id="soundToggleBtn" class="pill-btn icon-only-btn" type="button" title="So">
+          <span id="soundToggleIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navegación principal -->
+    <nav class="main-nav" aria-label="Navegació principal">
+      <button class="nav-tab active" data-tab="tab-race" type="button">
+        <span class="nav-emoji">🏁</span>
+        <span class="nav-title" id="uiTabRace">Carrera</span>
+        <span class="nav-desc" id="uiTabRaceDesc">20 paraules · 5 dies</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-solo" type="button">
+        <span class="nav-emoji">⏱️</span>
+        <span class="nav-title" id="uiTabSolo">Crono Llibre</span>
+        <span class="nav-desc" id="uiTabSoloDesc">Només cronometrar</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-week" type="button">
+        <span class="nav-emoji">📖</span>
+        <span class="nav-title" id="uiTabWeek">Dill - Dium</span>
+        <span class="nav-desc" id="uiTabWeekDesc">Lectura diària</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-progress" type="button">
+        <span class="nav-emoji">🏆</span>
+        <span class="nav-title" id="uiTabProgress">Evolució</span>
+        <span class="nav-desc" id="uiTabProgressDesc">Rècords i premis</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: CARRERA (20 PALABRAS / 5 DÍAS) ==================== -->
+      <section id="tab-race" class="tab-panel active">
+        <!-- Pista de 5 días -->
+        <div class="card track-card">
+          <div class="track-header">
+            <div>
+              <h2 class="section-title" id="uiRaceTitle">El meu repte de 5 dies</h2>
+              <p class="section-sub" id="uiRaceHint">Llegeix les mateixes 20 paraules durant 5 dies. Cada dia aniràs més ràpid!</p>
+            </div>
+            <div class="cycle-badges">
+              <span class="badge badge-day" id="raceDayBadge">Dia 1 de 5</span>
+              <span class="badge badge-soft" id="raceCountdownBadge">Mateixes 20 paraules</span>
+            </div>
+          </div>
+
+          <div class="race-track" id="raceTrack">
+            <div class="track-line">
+              <div class="track-fill" id="raceTrackFill"></div>
+            </div>
+            <div class="track-steps" id="raceTrackSteps">
+              <!-- JS renders 5 day checkpoints -->
+            </div>
+          </div>
+
+          <!-- Selector rápido de nivel -->
+          <div class="level-strip-wrap">
+            <span class="level-strip-label" id="uiLevelLabel">Nivell:</span>
+            <div class="level-strip" id="levelStrip">
+              <!-- JS renders 7 levels -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Cronómetro principal -->
+        <div class="card timer-card">
+          <div class="timer-top">
+            <span class="timer-status" id="raceTimerStatus">Preparat per córrer!</span>
+            <span class="timer-meta" id="raceMetaInfo">20 paraules</span>
+          </div>
+          <div class="timer-display" id="raceTimerDisplay">00:00.0</div>
+          <div class="timer-actions">
+            <button id="raceStartPauseBtn" class="btn btn-primary btn-lg" type="button">
+              <span>▶️</span> <span id="raceStartPauseLabel">Inici</span>
+            </button>
+            <button id="raceFinishBtn" class="btn btn-success btn-lg" type="button" disabled>
+              <span>🏁</span> <span id="uiRaceFinishLabel">He acabat!</span>
+            </button>
+            <button id="raceResetBtn" class="btn btn-ghost btn-icon-lg" type="button" title="Reiniciar">
+              <span>↺</span>
+            </button>
+          </div>
+
+          <!-- Panel de decisión si ya corrió hoy -->
+          <div id="raceChoiceBanner" class="choice-banner hidden">
+            <p id="uiAlreadyTodayMsg">Avui ja has fet una carrera. Pots millorar el temps d'avui o avançar al següent dia!</p>
+            <div class="choice-actions">
+              <button id="raceImproveDayBtn" class="btn btn-secondary" type="button"></button>
+              <button id="raceAdvanceDayBtn" class="btn btn-success" type="button"></button>
+              <button id="raceCancelChoiceBtn" class="btn btn-ghost" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de las 20 palabras -->
+        <div class="card words-card" id="wordsCard">
+          <div class="words-toolbar">
+            <div class="words-toolbar-left">
+              <span class="level-badge" id="activeLevelBadge">1 · Monosílabs senzills</span>
+              <span class="badge badge-pseudo hidden" id="pseudoBadge">Paraules inventades</span>
+              <span class="badge badge-custom hidden" id="customBadge">Llista pròpia</span>
+            </div>
+            <div class="view-switcher" role="group" aria-label="Mode de visualització">
+              <button class="view-btn active" data-view="grid" type="button" id="viewGridBtn">Totes (20)</button>
+              <button class="view-btn" data-view="row" type="button" id="viewRowBtn">Per files</button>
+              <button class="view-btn" data-view="focus" type="button" id="viewFocusBtn">Una a una</button>
+            </div>
+          </div>
+
+          <!-- Modo cuadrícula / por filas -->
+          <div id="wordsGridView" class="words-grid-wrap">
+            <p class="row-guide-hint hidden" id="rowGuideHint">Prem una fila per marcar per on vas</p>
+            <div id="wordsGrid" class="words-grid"></div>
+          </div>
+
+          <!-- Modo foco (1 a 1) -->
+          <div id="wordsFocusView" class="words-focus-wrap hidden">
+            <div class="focus-progress" id="focusProgress">1 / 20</div>
+            <div class="focus-tile" id="focusTile">SOL</div>
+            <div class="focus-controls">
+              <button id="focusPrevBtn" class="btn btn-secondary" type="button">⬅️ <span id="uiPrevWord">Anterior</span></button>
+              <button id="focusNextBtn" class="btn btn-primary" type="button"><span id="uiNextWord">Següent</span> ➡️</button>
+            </div>
+          </div>
+
+          <!-- Bombilla de juego extra (estilo del libro) -->
+          <div class="tip-box" id="raceTipBox">
+            <span class="tip-bulb">💡</span>
+            <div class="tip-content">
+              <strong id="uiTipLabel">Joc extra:</strong>
+              <span id="raceTipText"></span>
+            </div>
+          </div>
+
+          <!-- Acciones del ciclo -->
+          <div class="words-footer-actions">
+            <button id="openCustomBtn" class="btn btn-soft" type="button">
+              <span>✏️</span> <span id="uiBtnCustomWords">Les meves 20</span>
+            </button>
+            <button id="newCycleBtn" class="btn btn-soft" type="button">
+              <span>🔀</span> <span id="uiBtnNewCycle">Canviar paraules</span>
+            </button>
+            <button id="nextCycleBtn" class="btn btn-success hidden" type="button">
+              <span>🚀</span> <span id="uiBtnNextCycle">Següent repte (20 noves)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini gráfico de los 5 días -->
+        <div class="card mini-chart-card">
+          <div class="chart-header">
+            <h3 class="card-subtitle" id="uiCycleChartTitle">Evolució d'aquests 5 dies</h3>
+            <div class="chart-summary" id="cycleChartSummary"></div>
+          </div>
+          <div id="cycleChartContainer" class="bar-chart"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SOLO CRONOMETRAR (LIBRO) ==================== -->
+      <section id="tab-solo" class="tab-panel">
+        <div class="card solo-header-card">
+          <h2 class="section-title" id="uiSoloTitle">Cronòmetre per al llibre</h2>
+          <p class="section-sub" id="uiSoloHint">Fes-lo servir amb "Llegim amb lletra de pal" o qualsevol conte. Cronometra i guarda el temps!</p>
+        </div>
+
+        <div class="card timer-card timer-card-solo">
+          <div class="timer-top">
+            <span class="timer-status" id="soloTimerStatus">Preparat per córrer!</span>
+          </div>
+          <div class="timer-display timer-display-xl" id="soloTimerDisplay">00:00.0</div>
+          <div class="timer-actions">
+            <button id="soloStartPauseBtn" class="btn btn-primary btn-lg" type="button">
+              <span>▶️</span> <span id="soloStartPauseLabel">Inici</span>
+            </button>
+            <button id="soloSaveBtn" class="btn btn-success btn-lg" type="button" disabled>
+              <span>💾</span> <span id="uiSoloSaveLabel">Guardar temps</span>
+            </button>
+            <button id="soloResetBtn" class="btn btn-ghost btn-icon-lg" type="button" title="Reiniciar">
+              <span>↺</span>
+            </button>
+          </div>
+
+          <div class="solo-form">
+            <div class="solo-field">
+              <label class="field-label" id="uiSoloTagLabel">Què has llegit?</label>
+              <div class="tag-pills" id="soloTagPills"></div>
+            </div>
+            <div class="solo-row">
+              <input id="soloNoteInput" class="text-input" type="text" maxlength="60" placeholder="Ex: Pàgina 8 o títol del conte (opcional)">
+              <input id="soloWordsInput" class="text-input words-input" type="number" min="1" max="5000" placeholder="Núm. paraules">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-subtitle" id="uiSoloSavedTitle">Últims temps amb el llibre</h3>
+          <div id="soloHistoryList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: LECTURA LUNES A DOMINGO ==================== -->
+      <section id="tab-week" class="tab-panel">
+        <div class="card week-header-card">
+          <div class="week-header-top">
+            <div>
+              <h2 class="section-title" id="uiWeekTitle">Lectura de dilluns a diumenge</h2>
+              <p class="section-sub" id="uiWeekHint">Cada dia una miqueta més llarga. Al marge dret hi ha el número acumulat de paraules.</p>
+            </div>
+            <select id="weekSelector" class="select-pill" aria-label="Setmana">
+              <option value="w1">Setmana 1</option>
+              <option value="w2">Setmana 2</option>
+            </select>
+          </div>
+
+          <div class="week-days-strip" id="weekDaysStrip">
+            <!-- JS renders Lu..Do pills -->
+          </div>
+        </div>
+
+        <!-- Cronómetro integrado de lectura -->
+        <div class="card timer-card timer-card-compact">
+          <div class="timer-compact-row">
+            <div>
+              <span class="timer-status" id="storyTimerStatus">Preparat per córrer!</span>
+              <div class="timer-display timer-display-sm" id="storyTimerDisplay">00:00.0</div>
+            </div>
+            <div class="timer-actions timer-actions-compact">
+              <button id="storyStartPauseBtn" class="btn btn-primary" type="button">
+                <span>▶️</span> <span id="storyStartPauseLabel">Inici</span>
+              </button>
+              <button id="storyFinishBtn" class="btn btn-success" type="button" disabled>
+                <span>🏁</span> <span id="uiStoryFinishLabel">He acabat!</span>
+              </button>
+              <button id="storyResetBtn" class="btn btn-ghost btn-icon-md" type="button" title="Reiniciar">
+                <span>↺</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hoja de lectura estilo libro -->
+        <div class="card story-card">
+          <div class="story-card-top">
+            <span class="story-day-pill" id="storyDayLabel">Dilluns</span>
+            <div class="story-top-actions">
+              <span class="badge badge-soft" id="storyWordCountBadge">Text de 28 paraules</span>
+              <button id="toggleCountsBtn" class="pill-mini active" type="button">
+                <span>🔢</span> <span id="uiStoryToggleCounts">Comptador</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="story-banner" id="storyBanner">
+            <h3 class="story-title" id="storyTitle">EL MEU GAT</h3>
+          </div>
+
+          <div class="story-text-box" id="storyTextBox">
+            <!-- JS renders lines with right-margin cumulative word counts -->
+          </div>
+
+          <!-- Pregunta bombilla -->
+          <div class="tip-box tip-story">
+            <span class="tip-bulb">💡</span>
+            <div class="tip-content">
+              <strong id="uiStoryQuestionLabel">Pensa i explica en veu alta:</strong>
+              <span id="storyQuestionText"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intentos guardados para esta lectura -->
+        <div class="card">
+          <div class="chart-header">
+            <h3 class="card-subtitle" id="uiStoryAttemptsTitle">Els meus temps en aquesta lectura</h3>
+            <span class="badge badge-gold hidden" id="storyBestBadge"></span>
+          </div>
+          <div id="storyAttemptsList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: EVOLUCIÓN Y RÉCORDS ==================== -->
+      <section id="tab-progress" class="tab-panel">
+        <div class="card">
+          <h2 class="section-title" id="uiProgTitle">La meva evolució lectora</h2>
+          <div class="stats-grid">
+            <div class="stat-box stat-orange">
+              <span class="stat-emoji">🏁</span>
+              <span class="stat-value" id="statRacesVal">0</span>
+              <span class="stat-label" id="uiStatRaces">Carreres fetes</span>
+            </div>
+            <div class="stat-box stat-teal">
+              <span class="stat-emoji">🗓️</span>
+              <span class="stat-value" id="statCyclesVal">0</span>
+              <span class="stat-label" id="uiStatCycles">Reptes de 5 dies</span>
+            </div>
+            <div class="stat-box stat-pink">
+              <span class="stat-emoji">⚡</span>
+              <span class="stat-value" id="statBestWpmVal">—</span>
+              <span class="stat-label" id="uiStatBestWpm">Rècord PPM</span>
+            </div>
+            <div class="stat-box stat-purple">
+              <span class="stat-emoji">📚</span>
+              <span class="stat-value" id="statBookTimeVal">0m</span>
+              <span class="stat-label" id="uiStatBookTime">Temps llibre</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-subtitle" id="uiMedalsTitle">Les meves medalles</h3>
+          <div class="medals-grid" id="medalsGrid"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-subtitle" id="uiCyclesHistoryTitle">Reptes de 5 dies completats</h3>
+          <div id="cyclesHistoryList" class="cycles-history"></div>
+        </div>
+
+        <div class="card">
+          <div class="history-header">
+            <h3 class="card-subtitle" id="uiAllHistoryTitle">Historial de temps</h3>
+            <div class="filter-pills">
+              <button class="filter-btn active" data-filter="all" type="button" id="filterAllBtn">Tot</button>
+              <button class="filter-btn" data-filter="race" type="button" id="filterRaceBtn">Carrera</button>
+              <button class="filter-btn" data-filter="solo" type="button" id="filterSoloBtn">Llibre</button>
+              <button class="filter-btn" data-filter="week" type="button" id="filterWeekBtn">Lun-Dom</button>
+            </div>
+          </div>
+          <div id="allHistoryList" class="history-list"></div>
+        </div>
+
+        <!-- Rincón de familias (copia de seguridad, reset) -->
+        <div class="card parent-card">
+          <h3 class="card-subtitle"><span>🛡️</span> <span id="uiParentToolsTitle">Racó de famílies</span></h3>
+          <div class="parent-actions">
+            <button id="exportBtn" class="btn btn-soft" type="button">
+              <span>📥</span> <span id="uiExportData">Descarregar còpia</span>
+            </button>
+            <label class="btn btn-soft file-btn">
+              <span>📤</span> <span id="uiImportData">Restaurar còpia</span>
+              <input id="importInput" type="file" accept=".json" hidden>
+            </label>
+            <button id="resetAllBtn" class="btn btn-danger-soft" type="button">
+              <span>🗑️</span> <span id="uiResetAll">Esborrar totes les dades</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Celebración -->
+  <div id="celebModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-celeb">
+      <div class="celeb-emoji" id="celebEmoji">🎉</div>
+      <h2 class="celeb-title" id="celebTitle">Genial!</h2>
+      <div class="celeb-time" id="celebTime">00:24.3</div>
+      <div class="celeb-wpm" id="celebWpm">49 PPM</div>
+      <p class="celeb-msg" id="celebMsg"></p>
+      <div class="celeb-actions">
+        <button id="celebNewCycleBtn" class="btn btn-success btn-lg hidden" type="button"></button>
+        <button id="celebOkBtn" class="btn btn-primary btn-lg" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mis 20 palabras personalizadas -->
+  <div id="customModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="customModalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="uiCustomModalTitle">Posar les meves 20 paraules</h2>
+        <button id="closeCustomModalBtn" class="modal-close" type="button" aria-label="Tancar">✕</button>
+      </div>
+      <p class="modal-desc" id="uiCustomModalDesc"></p>
+      <textarea id="customWordsTextarea" class="custom-textarea" rows="5"></textarea>
+      <p id="customWordsError" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button id="cancelCustomBtn" class="btn btn-ghost" type="button"></button>
+        <button id="saveCustomBtn" class="btn btn-primary" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=1.0.2"></script>
+  <script src="audio.js?v=1.0.2"></script>
+  <script src="app.js?v=1.0.2"></script>
+</body>
+</html>

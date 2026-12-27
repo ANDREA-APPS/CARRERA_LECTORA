@@ -1,0 +1,24 @@
+{
+  "name": "Carrera Lectora",
+  "short_name": "Carrera Lectora",
+  "description": "App bilingüe (català i castellà) per guanyar fluïdesa lectora amb reptes de 5 dies, cronòmetre per a llibres i lectures de dilluns a diumenge.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff8ee",
+  "theme_color": "#ff7a59",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
